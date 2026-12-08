@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: audit-angular-contact
+expected_outcome: |
+  Un rapport d'audit RGAA en français de l'application Angular mairie-app, avec un statut par critère, des preuves fichier:ligne, des corrections en syntaxe Angular et un taux de conformité. Il relève notamment l'absence de lang, le titre de page identique pour toutes les routes, le logo sans alternative, les champs sans étiquette, le bouton de recherche sans intitulé, la div cliquable avec tabindex positif et l'outline supprimé, sans signaler à tort le champ Nom dans mat-form-field.
+context:
+  scaffold_script: place-files.sh

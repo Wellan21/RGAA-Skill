@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: corriger-react-modale-header
+expected_outcome: |
+  Le Header et la ConfirmModal du projet Next.js sont audités sur les critères RGAA qui les concernent, puis corrigés directement dans le code en syntaxe React : logo avec alternative, menu burger transformé en bouton avec aria-expanded, htmlFor au lieu de for, modale avec role dialog, nom accessible, gestion du focus et de la touche Échap, bouton de fermeture nommé, validation sur click plutôt que mousedown, focus visible. Un récapitulatif liste les changements.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: audit-vue-catalogue
+expected_outcome: |
+  Un rapport d'audit RGAA de l'application Vue boutique-vue qui relève notamment le zoom bloqué par le viewport, l'absence de landmarks et de lien d'évitement, la vidéo en lecture automatique, le select qui navigue au changement, le tableau de tarifs sans en-têtes, l'iframe sans titre, le bouton panier sans intitulé, le message d'ajout au panier non restitué et les ID dupliqués dans la boucle, tout en reconnaissant que les titres de page par route sont correctement gérés.
+context:
+  scaffold_script: place-files.sh

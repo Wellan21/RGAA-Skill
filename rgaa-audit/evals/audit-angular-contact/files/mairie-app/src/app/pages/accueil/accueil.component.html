@@ -1,0 +1,13 @@
+<h1>Bienvenue à Saint-Exemple</h1>
+<section>
+  <h2>Actualités</h2>
+  <div class="news" *ngFor="let n of news">
+    <h3>{{ n.title }}</h3>
+    <p>{{ n.summary }}</p>
+    <a [routerLink]="['/actualites', n.id]">Lire la suite</a>
+  </div>
+</section>
+<section>
+  <h2>Horaires</h2>
+  <img src="assets/horaires.png" alt="Horaires d'ouverture : du lundi au vendredi de 8h30 à 17h, le samedi de 9h à 12h">
+</section>

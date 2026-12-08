@@ -1,0 +1,4 @@
+.header { display: flex; align-items: center; gap: 16px; }
+.burger { width: 32px; cursor: pointer; }
+.burger span { display: block; height: 3px; background: #222; margin: 5px 0; }
+.menu { list-style: none; }

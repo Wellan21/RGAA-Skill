@@ -1,0 +1,6 @@
+.overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); }
+.modal { background: #fff; max-width: 480px; margin: 10vh auto; padding: 24px; }
+.close { float: right; cursor: pointer; font-size: 24px; }
+.title { font-size: 1.5rem; font-weight: bold; }
+.primary { background: #00a86b; color: #fff; border: 0; }
+.primary:focus { outline: 0; }

@@ -1,0 +1,20 @@
+<header class="site-header">
+  <a routerLink="/"><img src="assets/logo-mairie.png"></a>
+  <nav>
+    <ul>
+      <li><a routerLink="/">Accueil</a></li>
+      <li><a routerLink="/contact">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="search">
+    <input type="search" placeholder="Rechercher sur le site" [(ngModel)]="query">
+    <button (click)="search()"><mat-icon>search</mat-icon></button>
+  </div>
+</header>
+<main>
+  <router-outlet></router-outlet>
+</main>
+<footer>
+  <p>© Mairie de Saint-Exemple</p>
+  <a href="https://facebook.com/saint-exemple"><i class="fa fa-facebook"></i></a>
+</footer>

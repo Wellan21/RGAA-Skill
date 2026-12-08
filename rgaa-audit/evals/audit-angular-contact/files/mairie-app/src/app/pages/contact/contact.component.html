@@ -1,0 +1,28 @@
+<h1>Nous contacter</h1>
+<form [formGroup]="form" (ngSubmit)="send()">
+  <mat-form-field>
+    <mat-label>Nom</mat-label>
+    <input matInput formControlName="nom" autocomplete="family-name">
+  </mat-form-field>
+
+  <label for="prenom">Prénom</label>
+  <input id="prenom" type="text" formControlName="prenom">
+
+  <input type="email" formControlName="email" placeholder="Votre adresse e-mail">
+
+  <label>Objet</label>
+  <select formControlName="objet">
+    <option value="etat-civil">État civil</option>
+    <option value="urbanisme">Urbanisme</option>
+  </select>
+
+  <p>Vous êtes :</p>
+  <input type="radio" id="part" name="profil" value="particulier"><label for="part">Particulier</label>
+  <input type="radio" id="pro" name="profil" value="pro"><label for="pro">Professionnel</label>
+
+  <label for="message">Message</label>
+  <textarea id="message" formControlName="message" required></textarea>
+  <span class="error" *ngIf="form.get('message')?.invalid && submitted" style="color: red">Champ invalide</span>
+
+  <div class="btn-send" (click)="send()" tabindex="2">Envoyer</div>
+</form>
