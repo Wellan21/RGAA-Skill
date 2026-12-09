@@ -772,6 +772,8 @@ def main():
     findings = []
     ids = {}
     count = 0
+    has_main = has_skip = False
+    template_count = 0
     for p in iter_files(root):
         try:
             text = p.read_text(encoding="utf-8", errors="replace")
@@ -783,6 +785,9 @@ def main():
         if ext in STYLE_EXT:
             scan_styles(rel, text, findings)
         elif ext in TEMPLATE_EXT:
+            template_count += 1
+            has_main = has_main or bool(re.search(r"<main[\s>]|role=[\"']main[\"']", text, re.I))
+            has_skip = has_skip or bool(re.search(r"href=[\"']#(main|content|contenu)[\w-]*[\"']|skiplink|skip-link|fr-skiplinks|SkipLinks", text, re.I))
             scan_template(rel, prepare(p, text), findings, ids)
             if ext in (".vue", ".svelte", ".astro", ".html", ".htm"):
                 styles = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", text, re.S | re.I))
@@ -800,7 +805,22 @@ def main():
         elif ext in SCRIPT_EXT:
             scan_scripts(rel, text, findings)
             if is_template_script(text):
+                template_count += 1
+                has_main = has_main or bool(re.search(r"<main[\s>]|role=[\"']main[\"']", text, re.I))
+                has_skip = has_skip or bool(re.search(r"href=[\"']#(main|content|contenu)[\w-]*[\"']|skiplink|skip-link|fr-skiplinks|SkipLinks", text, re.I))
                 scan_template(rel, blank_regions(text, [r"/\*.*?\*/", r"(?m)//[^\n]*$"]), findings, ids)
+
+    # Constats à l'échelle du projet : les défauts les plus fréquents des SPA testées.
+    if template_count >= 3:
+        if not has_main:
+            findings.append({"file": "(projet)", "line": 0, "rule": "main-absent", "criteria": ["9.2", "12.6"],
+                             "confidence": "possible", "snippet": "",
+                             "message": "Aucun <main> ni role=\"main\" dans les templates : la zone de contenu principal "
+                             "n'est pas identifiée (sauf si un composant de bibliothèque le génère)."})
+        if not has_skip:
+            findings.append({"file": "(projet)", "line": 0, "rule": "evitement-absent", "criteria": ["12.7"],
+                             "confidence": "possible", "snippet": "",
+                             "message": "Aucun lien d'évitement repéré (href=\"#main…\", #content, skiplink)."})
 
     seen = set()
     unique = []
