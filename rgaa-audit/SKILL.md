@@ -20,6 +20,7 @@ Un audit RGAA est un document qui engage : il sert à publier une déclaration d
 | `references/glossaire.md` | Quand un terme du test décide du statut (« image porteuse d'information », « champ de formulaire », « contenu caché »…) |
 | `scripts/scan.py` | Pré-analyse statique : repère les erreurs détectables mécaniquement |
 | `scripts/score.py` | Calcule les taux de conformité officiels et peut exporter la grille en CSV |
+| `scripts/contraste.py` | Calcule le rapport de contraste de couleurs écrites en dur dans le code (3.2, 3.3) |
 | `assets/rapport-template.md` | Structure du rapport final |
 | `scripts/build_references.py` | Uniquement pour régénérer `references/` si `data/*.json` est mis à jour |
 
@@ -42,6 +43,7 @@ Ne pose une question que si la réponse change vraiment le travail (par exemple 
 1. Identifie le framework, le routeur, les bibliothèques UI et l'i18n (`package.json`, fichiers de configuration). `scripts/scan.py` affiche les frameworks détectés.
 2. Repère le gabarit racine (`index.html`, `app.html`, `layout.tsx`, `_document`…), le ou les layouts partagés et la configuration des routes. Voir `references/frameworks.md` §3 et §4.
 3. **Constitue l'échantillon de pages.** La méthode RGAA évalue un échantillon représentatif. Pour une application entière, retiens selon ce qui existe : accueil, contact, mentions légales, page de déclaration d'accessibilité, plan du site, aide, authentification, une page par gabarit significatif (liste, détail, formulaire, tableau de bord), et les étapes d'un processus important (commande, démarche). Dans une SPA, une page = une route = layout + composant de route + enfants. Donne un identifiant à chaque page (P01, P02…).
+   Sur une grosse application (dizaines de routes), vise 6 à 10 pages : une instance par route dynamique (`/produit/:id` → un produit), les pages derrière connexion si elles sont au cœur du service, et un état par gabarit (liste vide ou remplie, formulaire en erreur). Pour une page dont le contenu vient d'un CMS ou d'une API, classe « à vérifier » seulement les critères qui dépendent de ce contenu (images, liens, titres du corps) : la structure, la navigation et les composants codés dans le projet restent évaluables.
 
 ### 3. Pré-analyse automatique
 
@@ -77,22 +79,27 @@ Pourquoi le statut AV : un auditeur humain qui travaille sur le site rendu peut 
 - **Composants scriptés** (7.1, 7.3) : modales (rôle `dialog`, nom, gestion du focus, `Échap`), menus burger (`button` + `aria-expanded`), onglets, accordéons, listes déroulantes personnalisées.
 - **Formulaires** (11.5 à 11.11) : groupes radio/checkbox sans `fieldset`/`legend`, champs obligatoires sans indication visible, messages d'erreur non reliés au champ ou sans suggestion.
 - **Information par la couleur seule** (3.1) : prix promo en rouge, erreurs signalées par une bordure rouge.
+- **Contrastes calculables** (3.2, 3.3) : quand le texte et son fond ont des couleurs écrites en dur (`color: red` sur le fond blanc par défaut, bordure de champ `#ddd`, bouton `#00a86b` à texte blanc), calcule le rapport avec `scripts/contraste.py` au lieu de laisser le critère « à vérifier ». Le fond par défaut d'une page est blanc si aucun style ne le change. Ne laisse AV que les couleurs issues d'un thème, de variables non résolues ou d'images.
 - **Listes visuelles** (9.3) : cartes produits, actualités générées par une boucle sur des `div`.
+- **Boutons : 11.9 ou 7.1 ?** Le critère 11.9 ne vise que les boutons **d'un formulaire** (soumission, réinitialisation, boutons à l'intérieur d'un `<form>` ou d'un groupe de champs). Un bouton isolé sans nom pertinent (« J'aime » réduit à un compteur, icône seule, bouton de menu) relève du **7.1** (composant sans nom accessible). Ne classe pas 11.9 non conforme pour un bouton hors formulaire.
+- **Modales et ordre de tabulation** (12.8, 12.11, 7.1) : une modale insérée dans le DOM sans recevoir le focus, ou placée avant le bouton qui l'ouvre, est hors de l'ordre de tabulation logique (12.8) et son contenu n'est pas atteignable au clavier à la suite de l'action (12.11). Un `<dialog open>` ou une `div` affichée sans gestion du focus est donc NC 12.8 et souvent 12.11, en plus du 7.1.
+- **Tableaux** (5.4) : le RGAA n'exige pas de titre de tableau. Le 5.4 n'est NC que si un titre existe à côté du tableau sans lui être associé (`caption`, `aria-labelledby`) ; un tableau sans titre est NA pour 5.4.
+- **Cas particuliers** : avant de classer un critère NC, lis ses cas particuliers dans `references/criteres/NN-….md`. Plusieurs critères deviennent NA dans des situations précises : formulaire à un seul champ (11.10), site de très peu de pages (12.1), changement de contexte initié par l'utilisateur (7.4)…
 - **Éléments répétés par une boucle** : un `id` statique à l'intérieur d'un `v-for`/`*ngFor`/`.map()` est dupliqué au rendu (8.2) et casse les `label for` (11.1).
 
 Quand tu hésites sur un critère, ouvre le fichier `references/criteres/NN-…md` correspondant et applique la **méthodologie officielle** du test, en vérifiant les définitions du glossaire. Le RGAA est plus précis et parfois plus strict que l'intuition ou que WCAG. Par exemple, le test 11.1.1 ne liste pas l'étiquette implicite (`<label>` englobant sans `for`). Et un `placeholder` n'est jamais une étiquette.
 
-**Statut global d'un critère** sur l'échantillon : NC s'il est NC sur une page au moins, C s'il est C sur une page au moins et NC nulle part, NA s'il est NA partout.
+**Statut global d'un critère** sur l'échantillon : NC s'il est NC sur une page au moins ; sinon AV s'il est AV sur une page au moins (un critère n'est pas conforme tant qu'une page reste à vérifier) ; sinon C s'il est C sur une page au moins ; NA s'il est NA partout. C'est la règle appliquée par `scripts/score.py`.
 
 ### 5. Calculer les taux
 
-Écris les statuts dans un fichier `resultats.json` (format décrit en tête de `scripts/score.py`), puis :
+Écris les statuts dans un fichier `resultats.json` (format décrit en tête de `scripts/score.py`). Pour éviter 106 × N saisies, un critère peut prendre une chaîne qui vaut pour toutes les pages (`"4.1": "NA"`) ou une valeur par défaut avec des exceptions (`"1.1": {"*": "C", "P03": "NC"}`). Puis :
 
 ```bash
-python <chemin-du-skill>/scripts/score.py resultats.json --md taux.md --csv grille.csv
+python <chemin-du-skill>/scripts/score.py resultats.json --md taux.md --csv grille.csv --grille-md grille.md
 ```
 
-Le script applique les formules officielles (taux global = C / (C + NC) ; taux moyen = moyenne des taux par page), exclut les critères AV en marquant le taux comme provisoire, et donne le niveau : totalement conforme (100 %), partiellement conforme (≥ 50 %), non conforme (< 50 %). Ne calcule pas ces chiffres de tête ; recopie-les depuis la sortie du script.
+Le script applique les formules officielles (taux global = C / (C + NC) ; taux moyen = moyenne des taux par page), exclut les critères AV en marquant le taux comme provisoire, et donne le niveau : totalement conforme (100 %), partiellement conforme (≥ 50 %), non conforme (< 50 %). Ne calcule pas ces chiffres de tête ; recopie-les depuis la sortie du script. `grille.md` est la grille complète, statuts en toutes lettres, à coller dans la section « Grille complète » du rapport ; ajoute une clé `"notes": {"1.1": "…"}` à `resultats.json` pour y faire figurer la note de chaque critère.
 
 Pour un audit limité à un composant, ne calcule pas de taux, car il n'aurait pas de sens au regard de la méthode RGAA. Dis-le dans le rapport.
 
@@ -111,15 +118,20 @@ Pour chaque non-conformité, donne :
 
 Regroupe les occurrences d'un même défaut au lieu de répéter le bloc. Classe les corrections par priorité : d'abord ce qui **bloque** une tâche (impossible de valider un formulaire au clavier, champ non étiqueté), puis ce qui la **gêne fortement**, puis le reste.
 
+Termine les non-conformités par un **plan de correction** : un tableau qui regroupe les corrections par priorité, avec les critères levés, les fichiers touchés et un effort estimé (S : moins d'une heure, M : une demi-journée, L : plus). C'est ce que le chef de projet utilise pour planifier ; une liste de 20 non-conformités sans ordre ni effort ne lui sert pas.
+
+Signale aussi les **obligations hors grille** : pour un service public ou une entreprise soumise à l'obligation, la déclaration d'accessibilité, la mention « Accessibilité : non / partiellement / totalement conforme » sur chaque page (en général dans le pied de page) et le lien vers la déclaration. Vérifie si elles existent dans le projet ; ce ne sont pas des critères RGAA, mais leur absence est le premier manquement relevé lors d'un contrôle.
+
 Écris le rapport dans un fichier (`rapport-rgaa.md` par défaut, à la racine du projet audité ou à l'endroit indiqué par l'utilisateur), joins `grille.csv` si un taux a été calculé, et termine ta réponse par un résumé court : taux (ou nombre de NC pour un composant), les 3 à 5 problèmes les plus graves, et ce qui reste à vérifier sur le rendu.
 
 ### 7. Corriger (si demandé)
 
 1. Corrige dans le style du projet : mêmes conventions de nommage, composants existants (un `VisuallyHidden`, une classe `sr-only` ou `fr-sr-only` déjà présents), i18n si les textes passent par des clés de traduction.
-2. Préfère l'élément natif à l'ARIA : un `<button type="button">` plutôt qu'un `div` avec `role="button"`, `tabindex` et gestion clavier. Moins de code, et le comportement est correct par défaut.
-3. Ne change pas le rendu visuel sans le signaler. Si une correction en exige un (contraste, indicateur de focus, astérisque de champ obligatoire), propose une valeur et mentionne-la.
-4. Relance `scripts/scan.py` après correction et indique dans le rapport, pour chaque NC, si elle est corrigée, partiellement corrigée (avec ce qui reste) ou laissée telle quelle (avec la raison).
-5. Les textes alternatifs, intitulés et titres que tu rédiges doivent être **pertinents** (1.3, 6.1, 8.6, 11.2). S'il te manque le contexte métier pour en écrire un juste, laisse une proposition clairement marquée à valider.
+2. Préfère l'élément natif à l'ARIA : un `<button type="button">` plutôt qu'un `div` avec `role="button"`, `tabindex` et gestion clavier. Moins de code, et le comportement est correct par défaut. C'est aussi vrai pour les **modales** : corrige-les avec un `<dialog>` ouvert par `showModal()`, qui rend le reste de la page inerte. Un piège `Tab` écrit à la main sur une `div role="dialog"` laisse le curseur virtuel d'un lecteur d'écran sortir de la modale. Relie l'événement `cancel` (Échap) à l'état du composant et rends le focus au déclencheur à la fermeture (détails dans `references/frameworks.md` §5).
+3. Vérifie que ce que tu utilises existe : une classe utilitaire (`sr-only`, `visually-hidden`) citée dans le code mais définie nulle part ne masque rien. Si tu ne la trouves pas dans les styles du projet, définis-la (dans le module CSS du composant si le projet en utilise) ou signale-le.
+4. Ne change pas le rendu visuel sans le signaler. Si une correction en exige un (contraste, indicateur de focus, astérisque de champ obligatoire), propose une valeur et mentionne-la.
+5. Relance `scripts/scan.py` après correction et indique dans le rapport, pour chaque NC, si elle est corrigée, partiellement corrigée (avec ce qui reste) ou laissée telle quelle (avec la raison).
+6. Les textes alternatifs, intitulés et titres que tu rédiges doivent être **pertinents** (1.3, 6.1, 8.6, 11.2). S'il te manque le contexte métier pour en écrire un juste, laisse une proposition clairement marquée à valider.
 
 ## Pièges fréquents
 

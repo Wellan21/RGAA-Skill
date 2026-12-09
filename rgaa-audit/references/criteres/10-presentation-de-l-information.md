@@ -139,7 +139,9 @@ Dans chaque page web, l’augmentation de la taille des caractères jusqu’à 2
 
 Font exception à ce critère, les contenus pour lesquels l’utilisateur n’a pas de possibilité de personnalisation :
 
-{"ul": ["- Les sous-titres incrustés dans une vidéo ;", "- Les textes en image ;", "- Le texte au sein d’une balise `<canvas>`."]}
+- Les sous-titres incrustés dans une vidéo ;
+- Les textes en image ;
+- Le texte au sein d’une balise `<canvas>`.
 
 ## Critère 10.5
 
@@ -426,7 +428,11 @@ L'objectif de ce critère est de garantir un défilement dans une unique directi
 
 Font exception à ce critère, les contenus dont l'agencement requiert deux dimensions pour être compris ou utilisés comme :
 
-{"ul": ["- Les images, les graphiques ou les vidéos ;", "- Les jeux (jeux de plateforme, par exemple) ;", "- Les présentations (type diaporama, par exemple) ;", "- Les tableaux de données ;", "- Les interfaces où il est nécessaire d'avoir un ascenseur horizontal lors de la manipulation de l'interface."]}
+- Les images, les graphiques ou les vidéos ;
+- Les jeux (jeux de plateforme, par exemple) ;
+- Les présentations (type diaporama, par exemple) ;
+- Les tableaux de données ;
+- Les interfaces où il est nécessaire d'avoir un ascenseur horizontal lors de la manipulation de l'interface.
 
 Note : la majorité des navigateurs sur les systèmes d'exploitation sur mobile (Android, iOS) ne gère pas correctement la redistribution en cas de zoom. Dans ce contexte, le critère sera considéré comme non applicable sur ces environnements.
 
@@ -471,7 +477,9 @@ Note : une implémentation de ces règles de modification est disponible dans le
 
 Font exception à ce critère, les contenus pour lesquels l’utilisateur n’a pas de possibilité de personnalisation :
 
-{"ul": ["- Les sous-titres directement intégrés à une vidéo ;", "- Les images texte ;", "- Le texte au sein d’une balise `<canvas>`."]}
+- Les sous-titres directement intégrés à une vidéo ;
+- Les images texte ;
+- Le texte au sein d’une balise `<canvas>`.
 
 ## Critère 10.13
 

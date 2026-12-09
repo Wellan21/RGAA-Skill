@@ -25,7 +25,7 @@ Le statut NA se justifie souvent très bien depuis le code : aucune `<iframe>`, 
 | 2.1 | S | `iframe`, `frame` : attribut `title` |
 | 2.2 | S+H | Pertinence du `title` du cadre |
 | 3.1 | R | Information par la couleur seule : classes `.error`, `.success`, statuts colorés sans texte ni icône |
-| 3.2 | R | Contraste du texte : calculable depuis les variables CSS ou les tokens du thème quand couleurs de texte et de fond sont explicites ; sinon outil de rendu |
+| 3.2 | R | Contraste du texte : calculable depuis les variables CSS ou les tokens du thème quand couleurs de texte et de fond sont explicites (`scripts/contraste.py`) ; sinon outil de rendu |
 | 3.3 | R | Contraste des composants (bordures de champs, icônes, focus) : même approche, seuil 3:1 |
 | 4.1 – 4.6 | H | Médias (`video`, `audio`, lecteurs YouTube/Vimeo embarqués) : `track kind="captions"`/`"descriptions"`, lien de transcription. Sans média : NA |
 | 4.7 | S+H | Média identifiable par un texte adjacent |
@@ -78,7 +78,7 @@ Le statut NA se justifie souvent très bien depuis le code : aucune `<iframe>`, 
 | 11.4 | R | Étiquette accolée au champ |
 | 11.5 – 11.7 | S+H | Groupes de boutons radio, cases à cocher, champs d'adresse ou de date : `fieldset`+`legend`, ou `role="group"`/`"radiogroup"` + `aria-labelledby` |
 | 11.8 | S | `select` long : `optgroup` avec `label` |
-| 11.9 | S+H | Boutons : intitulé présent et pertinent (`button` vide, icône seule) |
+| 11.9 | S+H | Boutons **d'un formulaire** : intitulé présent et pertinent (`button` vide, icône seule). Un bouton hors formulaire sans nom relève du 7.1 |
 | 11.10 | S | Champs obligatoires signalés (`required`/`aria-required` **et** indication visible avant le champ ou dans l'étiquette) ; erreurs liées au champ (`aria-describedby`, `aria-invalid`) ; format attendu indiqué |
 | 11.11 | S+H | Messages d'erreur avec suggestion de correction |
 | 11.12 | S+H | Formulaires sensibles (paiement, suppression, données personnelles) : étape de confirmation, récapitulatif ou annulation |
@@ -117,7 +117,7 @@ Si le projet peut être lancé et qu'un outil comme `@axe-core/playwright`, `@ax
 | `video-caption` | 4.3 |
 | `td-headers-attr`, `th-has-data-cells`, `scope-attr-valid` | 5.6, 5.7 |
 | `link-name` | 6.2 |
-| `aria-*` (rôles, attributs requis, valeurs), `button-name` | 7.1, 8.2, 11.9 |
+| `aria-*` (rôles, attributs requis, valeurs), `button-name` | 7.1, 8.2 ; 11.9 seulement pour un bouton de formulaire |
 | `document-title` | 8.5 |
 | `html-has-lang`, `html-lang-valid`, `valid-lang` | 8.3, 8.4, 8.8 |
 | `duplicate-id`, `duplicate-id-aria`, `list`, `listitem`, `nested-interactive` | 8.2, 9.3 |

@@ -158,7 +158,8 @@ Chaque bouton adjacent au [champ de formulaire](../glossaire.md#champ-de-saisie-
 
 Il existe une gestion de cas particuliers pour le test 11.2.5 lorsque :
 
-{"ul": ["- La ponctuation et les lettres majuscules sont présentes dans le texte de l’[intitulé visible](../glossaire.md#intitule-visible) : elles peuvent être ignorées dans le nom accessible sans porter à conséquence ;", "- Le texte de l’[intitulé visible](../glossaire.md#intitule-visible) sert de symbole : le texte ne doit pas être interprété littéralement au niveau du nom accessible. Le nom doit exprimer la fonction véhiculée par le symbole (par exemple, “B” au niveau d’un éditeur de texte aura pour nom accessible “Mettre en gras”, le signe “>” en fonction du contexte signifiera “Suivant” ou “Lancer la vidéo”). Le cas des symboles mathématiques fait cependant exception (voir la note ci-dessous)."]}
+- La ponctuation et les lettres majuscules sont présentes dans le texte de l’[intitulé visible](../glossaire.md#intitule-visible) : elles peuvent être ignorées dans le nom accessible sans porter à conséquence ;
+- Le texte de l’[intitulé visible](../glossaire.md#intitule-visible) sert de symbole : le texte ne doit pas être interprété littéralement au niveau du nom accessible. Le nom doit exprimer la fonction véhiculée par le symbole (par exemple, “B” au niveau d’un éditeur de texte aura pour nom accessible “Mettre en gras”, le signe “>” en fonction du contexte signifiera “Suivant” ou “Lancer la vidéo”). Le cas des symboles mathématiques fait cependant exception (voir la note ci-dessous).
 
 Note : si l’étiquette visible représente une expression mathématique, les symboles mathématiques peuvent être repris littéralement pour servir d’étiquette au nom accessible (ex. : “A>B”). Il est laissé à l’utilisateur le soin d’opérer la correspondance entre l’expression et ce qu’il doit épeler compte tenu de la connaissance qu’il a du fonctionnement de son logiciel de saisie vocale (“A plus grand que B” ou “A supérieur à B”).
 
@@ -255,7 +256,10 @@ Chaque [étiquette](../glossaire.md#etiquette-de-champ-de-formulaire) [accolée]
 
 Les tests 11.4.2 et 11.4.3 seront considérés comme non applicables :
 
-{"ul": ["- Dans le cas où l’[étiquette](../glossaire.md#etiquette-de-champ-de-formulaire) mélange une portion de texte qui se lit de droite à gauche avec une portion de texte qui se lit de gauche à droite ;", "- Dans le cas où un formulaire contient des labels de plusieurs langues qui se liraient de droite à gauche et inversement. Par exemple, un formulaire de commande en arabe qui propose une liste de cases à cocher de produit en langue française ou mixant des produits en langue arabe ou en langue française ;", "- Dans le cas où les champs de type `radio` ou `checkbox` et les balises ayant un attribut WAI-ARIA `role=\"checkbox\"`, `role=\"radio\"` ou `role=\"switch\"` ne sont pas visuellement présentés sous forme de bouton radio ou de case à cocher ;", "- Dans le cas où les champs seraient utilisés dans un contexte où il pourrait être légitime, du point de vue de l’expérience utilisateur, de placer les étiquettes de manière différente à celle requise dans les tests 11.4.2 et 11.4.3."]}
+- Dans le cas où l’[étiquette](../glossaire.md#etiquette-de-champ-de-formulaire) mélange une portion de texte qui se lit de droite à gauche avec une portion de texte qui se lit de gauche à droite ;
+- Dans le cas où un formulaire contient des labels de plusieurs langues qui se liraient de droite à gauche et inversement. Par exemple, un formulaire de commande en arabe qui propose une liste de cases à cocher de produit en langue française ou mixant des produits en langue arabe ou en langue française ;
+- Dans le cas où les champs de type `radio` ou `checkbox` et les balises ayant un attribut WAI-ARIA `role="checkbox"`, `role="radio"` ou `role="switch"` ne sont pas visuellement présentés sous forme de bouton radio ou de case à cocher ;
+- Dans le cas où les champs seraient utilisés dans un contexte où il pourrait être légitime, du point de vue de l’expérience utilisateur, de placer les étiquettes de manière différente à celle requise dans les tests 11.4.2 et 11.4.3.
 
 ## Critère 11.5
 
@@ -559,7 +563,8 @@ Les champs ayant l’attribut `aria-invalid="true"` dont la saisie requiert un t
 
 Le test 11.10.1 et le test 11.10.2 seront considérés comme non applicables lorsque le formulaire comporte un seul [champ de formulaire](../glossaire.md#champ-de-saisie-de-formulaire) ou qu’il indique les champs optionnels de manière :
 
-{"ul": ["- Visible ;", "- Dans la balise `<label>` ou dans la [légende](../glossaire.md#legende) associée au champ."]}
+- Visible ;
+- Dans la balise `<label>` ou dans la [légende](../glossaire.md#legende) associée au champ.
 
 Dans le cas où l’ensemble des champs d’un formulaire sont obligatoires, les tests 11.10.1 et 11.10.2 restent applicables.
 
@@ -567,7 +572,9 @@ Dans le cas où l’ensemble des champs d’un formulaire sont obligatoires, les
 
 Dans un long formulaire dont la majorité des champs sont obligatoires, on pourrait constater que ce sont les quelques champs restés facultatifs qui sont explicitement signalés comme tels. Dans ce cas, il faudrait s’assurer que :
 
-{"ul": ["- Un message précise visuellement en haut de formulaire que “tous les champs sont obligatoires sauf ceux indiqués comme étant facultatifs” ;", "- Une mention “facultatif” est présente visuellement dans le libellé des champs facultatifs ou dans la légende d’un groupe de champs facultatifs ;", "- Un attribut `required` ou `aria-required=\"true\"` reste associé à chaque champ qui n’est pas concerné par ce caractère facultatif."]}
+- Un message précise visuellement en haut de formulaire que “tous les champs sont obligatoires sauf ceux indiqués comme étant facultatifs” ;
+- Une mention “facultatif” est présente visuellement dans le libellé des champs facultatifs ou dans la légende d’un groupe de champs facultatifs ;
+- Un attribut `required` ou `aria-required="true"` reste associé à chaque champ qui n’est pas concerné par ce caractère facultatif.
 
 ## Critère 11.11
 

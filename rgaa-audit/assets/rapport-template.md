@@ -45,13 +45,27 @@
   ```
 - <**Statut après correction** : corrigé | partiellement corrigé (reste : …) | non corrigé (raison) — seulement si des corrections ont été faites>
 
-## 4. Critères à vérifier
+## 4. Plan de correction
+
+| Priorité | Correction | Critères levés | Fichiers | Effort |
+|---|---|---|---|---|
+| Bloquante | Remplacer la `div` « Envoyer » par un `<button type="submit">` | 7.1, 7.3, 12.8 | `contact.component.html` | S |
+
+<Effort : S (moins d'une heure), M (une demi-journée), L (plus). Ordre : ce qui bloque une tâche, puis ce qui la gêne fortement, puis le reste. Regrouper les corrections qui touchent le même fichier ou le même composant partagé.>
+
+## 5. Obligations hors grille
+
+- **Déclaration d'accessibilité** : <présente (route …) | absente>
+- **Mention « Accessibilité : … conforme » sur chaque page** : <présente (`footer…:ligne`) | absente>
+- **Schéma pluriannuel et plan d'actions** (si l'organisme y est soumis) : <présent | absent | non vérifiable depuis le code>
+
+## 6. Critères à vérifier
 
 | Critère | Pourquoi le code ne suffit pas | Comment vérifier |
 |---|---|---|
 | 3.2 | Couleurs issues de variables de thème non résolues | Mesurer les contrastes sur le rendu (Colour Contrast Analyser, axe) |
 
-## 5. Grille complète
+## 7. Grille complète
 
 <Tableau des 106 critères : critère | statut global | statut par page | note courte (preuve d'une conformité, raison d'une non-applicabilité). Statuts toujours en toutes lettres : Conforme, Non conforme, Non applicable, À vérifier. Pour un composant : seulement les critères concernés. Joindre grille.csv si généré.>
 

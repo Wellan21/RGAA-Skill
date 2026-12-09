@@ -19,7 +19,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-TEMPLATE_EXT = {".html", ".htm", ".vue", ".svelte", ".jsx", ".tsx", ".astro",
+TEMPLATE_EXT = {".html", ".htm", ".vue", ".svelte", ".jsx", ".tsx", ".mdx", ".astro",
                 ".twig", ".hbs", ".njk", ".php", ".erb", ".cshtml", ".razor", ".liquid"}
 SCRIPT_EXT = {".js", ".ts", ".mjs"}
 STYLE_EXT = {".css", ".scss", ".sass", ".less"}
@@ -348,6 +348,16 @@ def scan_template(path, text, findings, ids_by_file):
             loop_ranges.append((t.start, t.end + len(inner or "")))
     in_loop_ids = [t for t in tags if t.static_val("id")
                    and any(s <= t.start < e for s, e in loop_ranges)]
+    def span(t):
+        return t.start, t.end + len(inner_content(text, t) or "")
+
+    def inside(t, ranges):
+        return any(s < t.start < e for s, e in ranges)
+
+    # Zones masquées (aria-hidden) et contrôles déjà nommés : un SVG qui s'y trouve n'a pas à être qualifié.
+    hidden_ranges = [span(t) for t in tags if t.static_val("aria-hidden") == "true"]
+    named_ranges = [span(t) for t in tags if t.name in ("button", "a") and has_accessible_name_attr(t)]
+
     for idv, ts in static_ids.items():
         if idv and len(ts) > 1:
             add(ts[1], "id-duplique", ["8.2"], f"ID « {idv} » présent {len(ts)} fois dans ce fichier "
@@ -375,7 +385,7 @@ def scan_template(path, text, findings, ids_by_file):
                 alt = t.static_val("alt")
                 if alt and re.search(r"\.(png|jpe?g|gif|svg|webp)$|^(image|photo|img|icone|icon|logo)$", alt.strip(), re.I):
                     add(t, "alt-non-pertinent", ["1.3"], f"Alternative probablement non pertinente : « {alt} ».", "possible")
-        if name == "svg" and not hidden and not unknown:
+        if name == "svg" and not hidden and not unknown and not inside(t, hidden_ranges + named_ranges):
             if role != "img" and not has_accessible_name_attr(t):
                 inner = inner_content(text, t) or ""
                 if not re.search(r"<title[\s>]", inner, re.I):
@@ -446,13 +456,15 @@ def scan_template(path, text, findings, ids_by_file):
             clicky = any(("__raw__" + c) in t.attrs for c in CLICK_ATTRS) or t.has("onclick", "@click.prevent", "(click)")
             if (not has_href or href in ("#", "javascript:void(0)", "javascript:;")) and clicky:
                 add(t, "lien-bouton", ["7.1"], "Lien sans destination utilisé comme bouton : utiliser <button type=\"button\">.")
-            elif not has_href and not unknown and not t.has("name", "id"):
+            elif not has_href and not unknown and not t.has("name", "id", "aria-current"):
                 add(t, "lien-sans-href", ["7.1", "7.3"], "<a> sans href : non focusable au clavier.", "possible")
         if name == "button" or role == "button":
             inner = inner_content(text, t)
             vtext = visible_text(inner)
+            slotted = re.search(r"<slot[\s>/]|\{@render|\{\s*children\s*\}|\{\s*props\.children\s*\}|<ng-content",
+                                inner or "") or t.has("v-text", "v-html", "[textcontent]", "[innerhtml]", "textcontent")
             if vtext == "" and not has_accessible_name_attr(t) and not has_named_child_image(inner) and not unknown \
-                    and not t.has("value"):
+                    and not t.has("value") and not slotted:
                 # 11.9 ne vise que les boutons d'un formulaire ; ailleurs, le défaut relève du 7.1.
                 before = text[:t.start].lower()
                 in_form = before.rfind("<form") > before.rfind("</form>")
@@ -463,8 +475,13 @@ def scan_template(path, text, findings, ids_by_file):
         raw_keys = [k[7:] for k in t.attrs if k.startswith("__raw__")]
         has_click = any(k in CLICK_ATTRS or k.startswith("(click") or k.startswith("@click") or k == "onclick"
                         for k in raw_keys)
+        click_handlers = " ".join(t.attrs.get("__raw__" + k, (None,))[0] or "" for k in raw_keys
+                                  if k in CLICK_ATTRS or k.startswith("(click") or k.startswith("@click") or k == "onclick")
+        # Un clic qui ne fait qu'arrêter la propagation (contenu d'une modale) n'est pas une action.
+        only_stop = bool(click_handlers.strip()) and not re.sub(
+            r"\$?event\.(stopPropagation|preventDefault)\(\)|[;\s]|\$event|e\s*=>|\(e\)\s*=>", "", click_handlers)
         if name in ("div", "span", "li", "td", "tr", "p", "img", "section", "article", "label", "i", "svg") \
-                and has_click and not hidden:
+                and has_click and not hidden and not only_stop:
             has_key = any(KEY_ATTRS_RE.match(k) for k in raw_keys)
             focusable = t.has("tabindex")
             if role not in INTERACTIVE_ROLES or not focusable or not has_key:
@@ -515,11 +532,40 @@ def scan_template(path, text, findings, ids_by_file):
         # --- Contenus cachés (10.8)
         if hidden and name in ("a", "button", "input", "select", "textarea") and t.static_val("tabindex") != "-1":
             add(t, "aria-hidden-focusable", ["10.8", "7.1"], "Élément focusable masqué aux technologies d'assistance (aria-hidden=\"true\").")
+        elif (hidden or t.is_dynamic("aria-hidden")) and not t.has("inert") and name not in ("svg", "i", "img"):
+            inner = inner_content(text, t) or ""
+            if re.search(r"<(a|button|input|select|textarea)[\s>]|tabindex=\"0\"", inner, re.I):
+                dyn = " (valeur liée : vérifier l'état masqué)" if not hidden else ""
+                add(t, "aria-hidden-focusable", ["10.8", "7.1"], f"Conteneur aria-hidden{dyn} qui contient des éléments "
+                    "focusables : ils restent atteignables au clavier sans être restitués. Ajouter inert ou retirer du DOM.",
+                    "probable" if hidden else "possible")
+
+        # --- Composants (7.1, 8.2)
+        if name == "dialog" and t.has("open") and not unknown:
+            add(t, "dialog-non-modal", ["7.1", "12.8"], "<dialog open> s'affiche en non modal : le reste de la page reste "
+                "accessible et le focus n'est pas contenu. Pour une modale, ouvrir par showModal().", "possible")
+        if name == "button":
+            inner = inner_content(text, t) or ""
+            if re.search(r"<(div|p|h[1-6]|ul|ol|table|form)[\s>]", inner, re.I):
+                add(t, "contenu-bouton-invalide", ["8.2"], "Élément de bloc (div, p, titre, liste…) dans un <button> : "
+                    "seul du contenu phrasé y est permis. Utiliser des <span>.", "possible")
+        if name in ("div", "span") and t.has("aria-label") and not role and not unknown:
+            add(t, "aria-label-sans-role", ["8.2"], f"aria-label sur un <{name}> sans rôle : l'attribut n'est pas autorisé "
+                "sur un élément générique et n'est pas restitué de façon fiable.", "possible")
 
         # --- Formulaires (11.x)
         is_field = name in ("select", "textarea") or (
             name == "input" and (t.static_val("type") or "text").lower() not in FIELD_SKIP_TYPES
             and not t.is_dynamic("type"))
+        # L'attribut hidden retire le champ du rendu. Une classe display:none (hidden, d-none) aussi, mais un
+        # <label> stylé qui l'active à la souris reste alors inatteignable au clavier (input file, cases maison).
+        if is_field and t.has("hidden"):
+            is_field = False
+        elif is_field and re.search(r"(^|\s)(hidden|d-none)(\s|$)", t.static_val("class") or ""):
+            is_field = False
+            add(t, "champ-display-none", ["7.3", "11.1"], "Champ masqué par une classe display:none : s'il est activé par un "
+                "<label> ou un bouton stylé, ce contrôle n'est pas atteignable au clavier. Masquer visuellement (sr-only) "
+                "plutôt que retirer du rendu.", "possible")
         if is_field and not unknown:
             idv = t.static_val("id")
             labelled = has_accessible_name_attr(t) or (idv and idv in labels_for) or t.is_dynamic("id")
@@ -574,7 +620,8 @@ def scan_template(path, text, findings, ids_by_file):
         if b > a + 1:
             add(tb, "saut-titre", ["9.1"], f"Saut de niveau de titre h{a} → h{b} dans ce fichier.", "possible")
 
-    if is_root_doc:
+    generated_head = path.suffix.lower() in (".jsx", ".tsx") or "%sveltekit.head%" in text
+    if is_root_doc and not generated_head:
         if not re.search(r"<!doctype\s+html", text[:500], re.I):
             findings.append({"file": rel, "line": 1, "rule": "doctype-manquant", "criteria": ["8.1"],
                              "message": "Document HTML racine sans <!DOCTYPE html>.", "snippet": "", "confidence": "probable"})
@@ -591,7 +638,10 @@ def scan_styles(path, text, findings):
     for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", text):
         sel, body = m.group(1).strip(), m.group(2)
         line = line_of(text, m.start(1) + (len(m.group(1)) - len(m.group(1).lstrip())))
-        if re.search(r"outline\s*:\s*(none|0)\b", body) and not re.search(r"focus-visible", sel):
+        replaced = ":focus" in sel and re.search(r"box-shadow\s*:\s*(?!none)|border(-color)?\s*:|outline-offset", body)
+        unfocusable = all(re.search(r":not\(\[href\]\)|:active\b|::-moz-focus-inner", s) for s in sel.split(","))
+        if re.search(r"outline\s*:\s*(none|0)\b", body) and not re.search(r"focus-visible", sel) and not replaced \
+                and not unfocusable:
             findings.append({"file": rel, "line": line, "rule": "outline-supprime", "criteria": ["10.7"],
                              "message": f"outline supprimé sur « {sel[:80]} » : vérifier qu'un autre indicateur de focus "
                                         "visible le remplace (box-shadow, bordure, :focus-visible).",
@@ -600,7 +650,9 @@ def scan_styles(path, text, findings):
             findings.append({"file": rel, "line": line, "rule": "hover-seul", "criteria": ["10.14"],
                              "message": f"Contenu révélé au survol uniquement (« {sel[:80]} ») sans équivalent :focus/:focus-within.",
                              "snippet": re.sub(r"\s+", " ", m.group(0))[:200], "confidence": "possible"})
-        if re.search(r"animation[^;]*infinite|animation-iteration-count\s*:\s*infinite", body):
+        # Les indicateurs de chargement (spinner, squelette) ne sont pas visés par le 13.8.
+        loader = re.search(r"spin|load|skeleton|shimmer|progress", sel + body, re.I)
+        if re.search(r"animation[^;]*infinite|animation-iteration-count\s*:\s*infinite", body) and not loader:
             findings.append({"file": rel, "line": line, "rule": "animation-infinie", "criteria": ["13.8"],
                              "message": f"Animation infinie sur « {sel[:80]} » : prévoir un moyen de l'arrêter "
                                         "(et respecter prefers-reduced-motion).",
@@ -631,6 +683,18 @@ def scan_scripts(path, text, findings):
             findings.append({"file": rel, "line": line_of(text, m.start()), "rule": rule, "criteria": crit,
                              "message": msg, "snippet": re.sub(r"\s+", " ", text[m.start():m.start() + 120]),
                              "confidence": conf})
+
+    # Routes Angular sans title : sans TitleStrategy personnalisée, la page garde le <title> de index.html (8.6).
+    if re.search(r"\bRoutes\b", text) and "path:" in text:
+        starts = [m.start() for m in re.finditer(r"\bpath\s*:", text)]
+        for a, b in zip(starts, starts[1:] + [len(text)]):
+            seg = text[a:b]
+            if re.search(r"\b(component|loadComponent)\s*:", seg) and not re.search(r"\btitle\s*:", seg):
+                path_val = re.match(r"path\s*:\s*['\"`]([^'\"`]*)", seg)
+                findings.append({"file": rel, "line": line_of(text, a), "rule": "route-sans-titre", "criteria": ["8.6"],
+                                 "message": f"Route « {path_val.group(1) if path_val else '?'} » sans title : vérifier "
+                                            "qu'un TitleStrategy ou Title.setTitle() donne un titre propre à la page.",
+                                 "snippet": re.sub(r"\s+", " ", seg[:120]), "confidence": "possible"})
 
 
 def iter_files(root):
@@ -702,6 +766,7 @@ def main():
     ap.add_argument("--json")
     ap.add_argument("--md")
     args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
 
     root = Path(args.path)
     findings = []

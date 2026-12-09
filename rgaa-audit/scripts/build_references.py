@@ -54,6 +54,18 @@ def as_list(value):
     return value if isinstance(value, list) else [value]
 
 
+def render_block(p):
+    """Les cas particuliers et notes mélangent texte et listes {"ul": [...]} ou {"ol": [...]}."""
+    if isinstance(p, str):
+        return p
+    if isinstance(p, dict) and len(p) == 1 and next(iter(p)) in ("ul", "ol"):
+        items = [str(i).lstrip("- ").strip() for i in next(iter(p.values()))]
+        if next(iter(p)) == "ol":
+            return "\n".join(f"{n}. {i}" for n, i in enumerate(items, 1))
+        return "\n".join(f"- {i}" for i in items)
+    return json.dumps(p, ensure_ascii=False)
+
+
 def main():
     criteres = json.loads((DATA / "criteres.json").read_text(encoding="utf-8"))
     methodo = json.loads((DATA / "methodologies.json").read_text(encoding="utf-8"))
@@ -108,13 +120,13 @@ def main():
                 lines.append("**Cas particuliers**")
                 lines.append("")
                 for p in as_list(cr["particularCases"]):
-                    lines.append(fix_links(p if isinstance(p, str) else json.dumps(p, ensure_ascii=False), "../"))
+                    lines.append(fix_links(render_block(p), "../"))
                     lines.append("")
             if cr.get("technicalNote"):
                 lines.append("**Notes techniques**")
                 lines.append("")
                 for p in as_list(cr["technicalNote"]):
-                    lines.append(fix_links(p if isinstance(p, str) else json.dumps(p, ensure_ascii=False), "../"))
+                    lines.append(fix_links(render_block(p), "../"))
                     lines.append("")
 
         (REFS / "criteres" / fname).write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")

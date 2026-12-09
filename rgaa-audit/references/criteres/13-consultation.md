@@ -152,7 +152,7 @@ Note à l'attention des personnes de droit privé mentionnées aux 2° à 4° du
 
 Il existe une gestion de cas particuliers :
 
-{"ul": ["- Pour les personnes de droit privé mentionnées aux 2° à 4° du I de l’article 47 de la loi du 11 février 2005 : si les fichiers bureautiques (ex : PDF, documents Microsoft ou LibreOffice, etc.) ont été publiés avant le 23 septembre 2018 (sauf si ce sont des documents nécessaires pour accomplir une démarche administrative relevant des tâches effectuées par l’organisme concerné), ils sont exemptés de l’obligation d’accessibilité."]}
+- Pour les personnes de droit privé mentionnées aux 2° à 4° du I de l’article 47 de la loi du 11 février 2005 : si les fichiers bureautiques (ex : PDF, documents Microsoft ou LibreOffice, etc.) ont été publiés avant le 23 septembre 2018 (sauf si ce sont des documents nécessaires pour accomplir une démarche administrative relevant des tâches effectuées par l’organisme concerné), ils sont exemptés de l’obligation d’accessibilité.
 
 Dans cette situation, le critère est non applicable.
 
@@ -410,7 +410,8 @@ Il existe une gestion de cas particuliers dans deux types de situation :
 
 Il existe une gestion de cas particuliers dans deux types de situation :
 
-{"ul": ["- Le critère ne s’applique qu’à des fonctionnalités mises en place par l’auteur du site. Il ne concerne donc pas les gestes requis par l’agent utilisateur ou le système d’exploitation ;", "- Le critère ne s’applique pas aux fonctionnalités dont la réalisation d’un geste complexe est essentielle (exécuter le tracé d’une signature, par exemple)."]}
+- Le critère ne s’applique qu’à des fonctionnalités mises en place par l’auteur du site. Il ne concerne donc pas les gestes requis par l’agent utilisateur ou le système d’exploitation ;
+- Le critère ne s’applique pas aux fonctionnalités dont la réalisation d’un geste complexe est essentielle (exécuter le tracé d’une signature, par exemple).
 
 ## Critère 13.11
 
@@ -445,7 +446,8 @@ Il existe une gestion de cas particulier lorsque la fonctionnalité nécessite q
 
 Deux exemples de mécanisme mis en place pour annuler ou abandonner une action déclenchée au moyen d’un dispositif de pointage sur un point unique de l’écran :
 
-{"ul": ["- Une fenêtre modale permettant d’annuler l’action après son achèvement ;", "- Pour une fonction de glisser/déposer, le fait d’abandonner l’action si l’utilisateur relâche l’élément en dehors de la zone cible."]}
+- Une fenêtre modale permettant d’annuler l’action après son achèvement ;
+- Pour une fonction de glisser/déposer, le fait d’abandonner l’action si l’utilisateur relâche l’élément en dehors de la zone cible.
 
 ## Critère 13.12
 
@@ -496,4 +498,5 @@ L’utilisateur a-t-il la possibilité de désactiver la détection du mouvement
 
 Il existe une gestion de cas particulier lorsque :
 
-{"ul": ["- Le mouvement est essentiel à l’accomplissement de la fonctionnalité (ex. podomètre) ;", "- La détection du mouvement est utilisée pour contrôler une fonctionnalité au travers d’une interface compatible avec l’accessibilité."]}
+- Le mouvement est essentiel à l’accomplissement de la fonctionnalité (ex. podomètre) ;
+- La détection du mouvement est utilisée pour contrôler une fonctionnalité au travers d’une interface compatible avec l’accessibilité.

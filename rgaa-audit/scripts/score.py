@@ -10,11 +10,15 @@ Entrée (JSON) :
     "1.2": {"P01": "NA", "P02": "NA"},
     "3.2": {"P01": "AV", "P02": "AV"},
     ...
-  }
+  },
+  "notes": {"1.1": "Logo sans alternative (layout)", ...}   (facultatif)
 }
 Statuts : C (conforme), NC (non conforme), NA (non applicable),
           AV (à vérifier : non concluable depuis le code).
 Un critère absent ou une page absente d'un critère vaut AV.
+Raccourci : une chaîne au lieu d'un objet applique le même statut à toutes les pages
+("4.1": "NA"), et "*": {"P03": "AV"} dans un critère sert de valeur par défaut
+pour les pages non listées ("10.4": {"*": "AV"}).
 
 Calculs (méthode officielle du RGAA) :
 - Statut global d'un critère : NC s'il est NC sur au moins une page ; C s'il est C
@@ -25,7 +29,10 @@ Les critères AV sont exclus du calcul : le taux est alors « provisoire » et l
 nombre de critères restant à vérifier est indiqué.
 
 Usage :
-  python score.py resultats.json [--md sortie.md] [--csv grille.csv]
+  python score.py resultats.json [--md sortie.md] [--csv grille.csv] [--grille-md grille.md]
+
+--grille-md écrit la grille complète des 106 critères en Markdown (statuts en toutes
+lettres, une colonne par page, note facultative), prête à coller dans le rapport.
 """
 import argparse
 import csv
@@ -73,12 +80,20 @@ def main():
     ap.add_argument("resultats")
     ap.add_argument("--md")
     ap.add_argument("--csv")
+    ap.add_argument("--grille-md")
     args = ap.parse_args()
 
     data = json.loads(Path(args.resultats).read_text(encoding="utf-8"))
     pages = data.get("pages") or [{"id": "P01", "nom": "Page unique"}]
     page_ids = [p["id"] for p in pages]
-    res = data.get("resultats", {})
+    res = {}
+    for cid, per_page in data.get("resultats", {}).items():
+        if isinstance(per_page, str):
+            per_page = {pid: per_page for pid in page_ids}
+        elif "*" in per_page:
+            default = per_page["*"]
+            per_page = {**{pid: default for pid in page_ids}, **{k: v for k, v in per_page.items() if k != "*"}}
+        res[cid] = per_page
     criteria = load_criteria()
 
     errors = []
@@ -158,6 +173,16 @@ def main():
             w.writerow(["Critère", "Thématique", *[f"{p['id']} {p.get('nom', '')}".strip() for p in pages], "Statut global"])
             for cid, tname, statuses, g in rows:
                 w.writerow([cid, tname, *[LABELS[x] for x in statuses], LABELS[g]])
+
+    if args.grille_md:
+        notes = data.get("notes", {})
+        head = "| Critère | Global | " + " | ".join(page_ids) + " | Note |"
+        sep = "|---" * (len(page_ids) + 3) + "|"
+        lines = [head, sep] + [
+            f"| {cid} | {LABELS[g]} | " + " | ".join(LABELS[x] for x in statuses)
+            + f" | {notes.get(cid, '').replace('|', '/')} |"
+            for cid, tname, statuses, g in rows]
+        Path(args.grille_md).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     summary = {"taux_global": taux_global, "taux_moyen": taux_moyen, "niveau": niveau,
                "provisoire": provisoire, **{k.lower(): v for k, v in totals.items()}}

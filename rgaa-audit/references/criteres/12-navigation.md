@@ -66,7 +66,9 @@ Note : le critère est non applicable dans les situations où :
 
 Il existe une gestion de cas particuliers lorsque :
 
-{"ul": ["- La page est la page d’accueil ;", "- Le site web est constitué d’une seule page ;", "- Le changement fait suite à une modification initiée par l’utilisateur."]}
+- La page est la page d’accueil ;
+- Le site web est constitué d’une seule page ;
+- Le changement fait suite à une modification initiée par l’utilisateur.
 
 Dans ces situations, le critère est non applicable.
 
